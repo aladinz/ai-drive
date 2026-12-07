@@ -305,9 +305,9 @@ How it works: for non-streaming `POST /v1/chat/completions` requests whose last 
 
 The card is a pure bullet list (no Markdown tables, one item per line, blank line between sections): **STOPLIGHTS** (trend, 52-week, volume), **PRICE ACTION** (price, day range, prev close, 20D/50D MA, 52-week range) and **SETUP** (status, entry, stop, target 1/2 with % gains, risk/share, reward, R:R ✅ PASS / ❌ FAIL, optional position size, note). The 20-day MA is computed from 2 months of price history (Yahoo only supplies the 50-day); if it is unavailable the 50-day is used for both. It works for any ticker and shows `N/A` for missing values. An `X% risk` in the message sets `risk`. `web_search` calls the model makes for such messages are rerouted to `yahoo_finance`.
 
-**Setup** — install into the Python that runs the server (`E:\.venv-1`), then restart the server:
+**Setup** — install into the Python that runs the server (`C:\Python315\python.exe`), then restart the server:
 ```
-E:\.venv-1\Scripts\python.exe -m pip install duckduckgo-search yfinance pydantic
+C:\Python315\python.exe -m pip install duckduckgo-search yfinance pydantic
 ```
 If `Tools disabled: ...` appears in the server console, a dependency is missing.
 
@@ -320,7 +320,7 @@ Note: `aladdin_stock_tools.py` also follows the Open WebUI `Tools` format, so it
 ## Troubleshooting
 
 ### Tools are not used / "Tools disabled" in the server console
-Install `duckduckgo-search`, `yfinance` and `pydantic` into `E:\.venv-1` (see Live Tools), confirm `E:\tools\aladdin_stock_tools.py` exists, and restart `serve_webui.py`.
+Install `duckduckgo-search`, `yfinance` and `pydantic` into `C:\Python315\python.exe` (or run `E:\setup.bat`), confirm `E:\tools\aladdin_stock_tools.py` exists, and restart `serve_webui.py`.
 
 ### No spoken reply
 Check that the 🔊 button in the top bar is on (🔈 means off) and that `docker ps` lists

@@ -127,10 +127,13 @@ TOOL_ALIASES = {
 
 TOOLS = {}
 qualify_ticker = None
+QUALIFICATION_IMPORT_ERROR = None
+TOOLS_IMPORT_ERROR = None
 try:
     sys.path.insert(0, os.path.join(os.path.dirname(BASE_DIR), "ai-drive"))
     qualify_ticker = import_module("trading_checklist").qualify_ticker
 except Exception as exc:
+    QUALIFICATION_IMPORT_ERROR = exc
     print(f"Ticker qualification disabled: {exc}")
 try:
     sys.path.insert(0, TOOLS_DIR)
@@ -141,6 +144,7 @@ try:
         "pennant_pattern": _tools.pennant_pattern,
     }
 except Exception as exc:
+    TOOLS_IMPORT_ERROR = exc
     print(f"Tools disabled: {exc}")
 
 
@@ -1207,6 +1211,17 @@ def _warm_up():
 
 def main():
     args = parse_args()
+    missing = []
+    if qualify_ticker is None:
+        missing.append(f"ticker qualification ({QUALIFICATION_IMPORT_ERROR})")
+    if "yahoo_finance" not in TOOLS:
+        missing.append(f"stock market tools ({TOOLS_IMPORT_ERROR})")
+    if missing:
+        raise SystemExit(
+            "Required scanner components could not load: "
+            + "; ".join(missing)
+            + '\nRun "C:\\Python315\\python.exe -m pip install pydantic yfinance duckduckgo-search" and retry.'
+        )
     WebUIProxyHandler.backend_base = args.backend.rstrip("/")
     threading.Thread(target=_warm_up, daemon=True).start()
 
