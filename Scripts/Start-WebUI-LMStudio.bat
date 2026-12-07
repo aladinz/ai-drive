@@ -3,9 +3,12 @@ setlocal
 title Aladdin WebUI (LM Studio)
 
 set "ROOT=%~dp0.."
-set "PY=py"
-if exist "%ROOT%\.venv-1\Scripts\python.exe" (
-  "%ROOT%\.venv-1\Scripts\python.exe" -V >nul 2>&1 && set "PY=%ROOT%\.venv-1\Scripts\python.exe"
+set "PY=C:\Python315\python.exe"
+if not exist "%PY%" (
+  echo ERROR: Python runtime not found:
+  echo   %PY%
+  pause
+  exit /b 1
 )
 if not exist "%ROOT%\WebUI\serve_webui.py" (
   echo ERROR: Missing WebUI proxy server script:
@@ -32,7 +35,18 @@ echo.
 
 powershell -NoProfile -Command "$c=Get-NetTCPConnection -LocalPort 8090 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1; if($c){ Stop-Process -Id $c.OwningProcess -Force -ErrorAction SilentlyContinue }"
 
+start "Aladdin WebUI Server" /min "%PY%" "%ROOT%\WebUI\serve_webui.py" --host 127.0.0.1 --port 8090 --backend http://127.0.0.1:1234
+
+echo Waiting for WebUI server...
+powershell -NoProfile -Command "$deadline=(Get-Date).AddSeconds(20); while((Get-Date) -lt $deadline){ try { $r=Invoke-WebRequest -Uri 'http://127.0.0.1:8090/index.html' -UseBasicParsing -TimeoutSec 2; if($r.StatusCode -ge 200 -and $r.StatusCode -lt 500){ exit 0 } } catch {}; Start-Sleep -Milliseconds 500 }; exit 1" >nul 2>&1
+if errorlevel 1 (
+  echo ERROR: WebUI server did not become ready on port 8090.
+  echo Check the "Aladdin WebUI Server" window for details.
+  pause
+  exit /b 1
+)
+
 start "" "http://127.0.0.1:8090/index.html"
-"%PY%" "%ROOT%\WebUI\serve_webui.py" --host 127.0.0.1 --port 8090 --backend http://127.0.0.1:1234
+echo WebUI is running. Close the "Aladdin WebUI Server" window to stop it.
 
 pause

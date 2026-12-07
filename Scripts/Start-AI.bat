@@ -12,7 +12,7 @@ set "WEB_DIR="
 set "WEB_PY="
 set "WEB_SERVER_SCRIPT="
 set "WEB_PORT=8090"
-set "WEB_URL=http://localhost:8090/index.html"
+set "WEB_URL=http://127.0.0.1:8090/index.html"
 set "WEB_LOG=%ROOT%\History\Logs\webui-server.log"
 set "ENGINE_BIN="
 set "MODEL_PATH="
@@ -50,8 +50,7 @@ if not defined ENGINE_BIN (
 
 if exist "%ROOT%\miniweb\htdocs\index.html" set "WEB_DIR=%ROOT%\miniweb\htdocs"
 if not defined WEB_DIR if exist "%ROOT%\WebUI\index.html" set "WEB_DIR=%ROOT%\WebUI"
-if exist "%ROOT%\.venv-1\Scripts\python.exe" set "WEB_PY=%ROOT%\.venv-1\Scripts\python.exe"
-if not defined WEB_PY if exist "%ROOT%\.venv\Scripts\python.exe" set "WEB_PY=%ROOT%\.venv\Scripts\python.exe"
+if exist "C:\Python315\python.exe" set "WEB_PY=C:\Python315\python.exe"
 if defined WEB_DIR if exist "%WEB_DIR%\serve_webui.py" set "WEB_SERVER_SCRIPT=%WEB_DIR%\serve_webui.py"
 
 echo  Found AI drive at: %DRIVE%
@@ -231,7 +230,10 @@ if defined WEB_DIR (
       timeout /t 3 /nobreak >nul
       powershell -NoProfile -Command "try { $r=Invoke-WebRequest -Uri '%WEB_URL%' -UseBasicParsing -TimeoutSec 2; if($r.StatusCode -ge 200 -and $r.StatusCode -lt 500){ exit 0 } else { exit 1 } } catch { exit 1 }" >nul 2>&1
       if errorlevel 1 (
-        echo WARNING: WebUI still not ready. Opening browser to custom UI anyway - it will load when ready.
+        echo ERROR: WebUI did not start on port %WEB_PORT%.
+        echo Check the "Aladdin WebUI Server" window for details.
+        pause
+        exit /b 1
       )
     )
     start "" "%WEB_URL%?model=%MODEL_FILE%"
